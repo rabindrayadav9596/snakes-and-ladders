@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Snakes and Ladders</title>
+<meta name="claude:search" content="A colourful snakes and ladders board game for 2 to 4 players, human or computer, made for tablets. Roll a 3D die, climb wooden ladders and slide down cartoon snakes, including a giant python on square 99. Synthesised sound effects, background music, fullscreen mode and confetti for the winner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright family board game
+   IDEA a painted wooden game board on a jungle-night table
+   PICTURE the 10x10 board itself, snakes and ladders drawn in SVG
+   COLOUR deep jungle green ground, pastel squares, wood frame, ludo red/blue/green/yellow tokens
+   TYPE Baloo 2 display + Nunito text
+   LAYOUT landscape: board left, panel right; portrait: board top, panel below */
+:root{color-scheme:dark;--bg:#0c2f25;--bg2:#145a42;--ink:#fff8e7;--card:#fffaf0;--cardink:#2a2140;--wood:#b8692f;--wood2:#7a3f17;--gold:#ffc83d;
+--bs:min(calc(100vh - 40px),calc(100vw - 420px));}
+@supports (height:100dvh){:root{--bs:min(calc(100dvh - 40px),calc(100vw - 420px))}}
+@media (orientation:portrait){:root{--bs:min(calc(100vw - 32px),calc(100vh - 330px))}@supports (height:100dvh){:root{--bs:min(calc(100vw - 32px),calc(100dvh - 330px))}}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 30% 20%,var(--bg2),var(--bg) 70%);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.app{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,30px);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.frame{width:var(--bs);height:var(--bs);flex:none;position:relative;border-radius:clamp(14px,2.5vw,26px);background:linear-gradient(145deg,#d98a45,var(--wood) 40%,var(--wood2));box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.25)}
+.board{position:absolute;inset:2.4%;border-radius:clamp(8px,1.4vw,14px);overflow:hidden;box-shadow:inset 0 0 0 3px rgba(60,25,5,.5)}
+.board>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.toks{position:absolute;inset:2.4%;pointer-events:none;z-index:1}
+.tok{position:absolute;width:7.4%;transform:translate(-50%,-86%);transition:left .2s ease,top .2s ease}
+.tok svg{display:block;width:100%;overflow:visible}
+.tok.hop svg{animation:hop .24s ease-out}
+.tok.cur::before{content:"";position:absolute;left:50%;bottom:-6%;width:120%;aspect-ratio:2.6;transform:translateX(-50%);border-radius:50%;border:3px solid var(--c);animation:ring 1.1s ease-in-out infinite}
+.tok.pop svg{animation:pop .35s ease-out}
+@keyframes hop{0%{transform:translateY(0)}45%{transform:translateY(-42%) scale(1.06,.96)}100%{transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes ring{0%,100%{opacity:.9;transform:translateX(-50%) scale(.85)}50%{opacity:.3;transform:translateX(-50%) scale(1.15)}}
+.tongue{transform-box:fill-box;transform-origin:0 50%;animation:flick 2.6s ease-in-out infinite}
+@keyframes flick{0%,70%,100%{transform:scaleX(.2)}78%,92%{transform:scaleX(1)}}
+.panel{width:360px;max-height:100%;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:800 clamp(28px,3.2vw,40px)/1 "Baloo 2",system-ui,sans-serif;margin:0;letter-spacing:-.01em;color:#fff3c4;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.icons{display:flex;gap:8px}
+.ib{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
+.ib:active{transform:scale(.92)}
+.ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ib.off{opacity:.45}
+.players{display:grid;gap:8px}
+.pc{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 2px transparent;transition:background .2s,box-shadow .2s,transform .2s}
+.pc.on{background:var(--card);color:var(--cardink);box-shadow:inset 0 0 0 3px var(--c),0 6px 18px rgba(0,0,0,.25);transform:scale(1.02)}
+.pc svg{width:30px;flex:none}
+.pc .nm{font-weight:900;font-size:18px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .sq{font:800 20px "Baloo 2",sans-serif;white-space:nowrap}
+.chip{font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(127,127,127,.22);margin-left:6px}
+.dicebox{background:var(--card);color:var(--cardink);border-radius:22px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.roll{display:flex;align-items:center;gap:18px;width:100%;justify-content:center}
+.scene{width:var(--d);height:var(--d);perspective:600px;--d:clamp(70px,8vw,96px)}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.75,.25,1.05)}
+.face{position:absolute;inset:0;border-radius:18%;background:linear-gradient(145deg,#fff,#efe7da);box-shadow:inset 0 0 0 3px var(--c,#e44),inset 0 -6px 10px rgba(0,0,0,.08);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pip{width:70%;height:70%;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 35%,#55486e,#1d1530)}
+.f1{transform:translateZ(calc(var(--d)/2))}.f2{transform:rotateY(90deg) translateZ(calc(var(--d)/2))}.f3{transform:rotateX(90deg) translateZ(calc(var(--d)/2))}
+.f4{transform:rotateX(-90deg) translateZ(calc(var(--d)/2))}.f5{transform:rotateY(-90deg) translateZ(calc(var(--d)/2))}.f6{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+.go{min-height:56px;padding:0 26px;border-radius:18px;background:var(--c,#e44);color:#fff;font:800 22px "Baloo 2",sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .1s,opacity .2s}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.go:disabled{opacity:.5}
+.msg{min-height:2.8em;text-align:center;font-weight:800;font-size:17px;line-height:1.35}
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,25,19,.55);padding:16px;z-index:20}
+.modal[hidden]{display:none}
+.card{background:var(--card);color:var(--cardink);border-radius:26px;padding:clamp(20px,3vw,32px);width:min(520px,100%);max-height:100%;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.card h2{font:800 clamp(30px,4vw,44px)/1.05 "Baloo 2",sans-serif;margin:0 0 4px}
+.card p{margin:0 0 18px;color:#5b5370}
+.seg{display:flex;gap:8px;margin-bottom:16px}
+.seg button{flex:1;min-height:48px;border-radius:14px;background:#efe8dc;font-weight:900;font-size:18px}
+.seg button.on{background:var(--cardink);color:#fff}
+.prow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prow svg{width:30px;flex:none}
+.prow input{flex:1;min-height:48px;font:800 17px Nunito,sans-serif;padding:0 14px;border-radius:14px;border:2px solid #e2d9c9;background:#fff;color:var(--cardink)}
+.prow input:focus{outline:none;border-color:var(--c)}
+.kind{min-width:118px;min-height:48px;border-radius:14px;background:#efe8dc;font-weight:900;font-size:15px}
+.kind.cpu{background:#2a2140;color:#fff}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;margin:6px 0 14px;border-top:2px dashed #e7dfd1}
+.sw{width:58px;height:34px;border-radius:99px;background:#d8cfbf;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.sw.on{background:#2fae5a}.sw.on::after{transform:translateX(24px)}
+.big{width:100%;min-height:60px;border-radius:18px;background:#e8453c;color:#fff;font:800 26px "Baloo 2",sans-serif;box-shadow:0 6px 0 #a5241d}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #a5241d}
+.ghost{width:100%;min-height:50px;margin-top:10px;border-radius:16px;background:#efe8dc;font-weight:900}
+.win{text-align:center}
+.win svg{width:120px;margin:0 auto 6px;display:block}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1d1530;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;max-width:min(520px,calc(100vw - 32px));text-align:center;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (orientation:portrait){
+ .app{flex-direction:column;justify-content:flex-start}
+ .panel{width:var(--bs);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;flex:1;min-height:0;align-content:start}
+ .head{grid-column:1/-1;order:-1}
+ .dicebox{padding:14px}
+}
+@media (orientation:portrait) and (max-width:560px){.panel{grid-template-columns:minmax(0,1fr)}.pc{padding:6px 12px}}
+@media (orientation:landscape) and (max-width:900px){:root{--bs:min(calc(100vh - 32px),calc(100vw - 300px))}.panel{width:260px;gap:10px}.pc{padding:6px 10px}.pc .nm{font-size:16px}.dicebox{padding:12px}}
+@media (prefers-reduced-motion:reduce){.tongue,.tok.cur::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="frame"><div class="board" id="board"></div><div class="toks" id="toks"></div></div>
+  <div class="panel">
+    <div class="head">
+      <h1>Snakes &amp; Ladders</h1>
+      <div class="icons">
+        <button class="ib" id="bSfx" aria-label="Sound effects"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+        <button class="ib" id="bMus" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+        <button class="ib" id="bFs" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="ib" id="bNew" aria-label="New game"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
+      </div>
+    </div>
+    <div class="players" id="plist"></div>
+    <div class="dicebox">
+      <div class="roll">
+        <button class="scene" id="die" aria-label="Roll the die"><div class="cube" id="cube"></div></button>
+        <button class="go" id="bRoll">Roll</button>
+      </div>
+      <div class="msg" id="msg" aria-live="polite">Tap Roll to start!</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="setup">
+  <div class="card">
+    <h2>Who's playing?</h2>
+    <p>Climb the ladders, dodge the snakes, and watch out for the giant python on 99.</p>
+    <div class="seg" id="count"><button data-n="2">2 players</button><button data-n="3">3</button><button data-n="4">4</button></div>
+    <div id="rows"></div>
+    <div class="opt"><div><b>Exact roll to finish</b><br><span style="color:#6b6380;font-size:15px">Off: bounce back from 100</span></div><button class="sw on" id="exact" aria-label="Exact roll to finish"></button></div>
+    <button class="big" id="start">Let's play!</button>
+  </div>
+</div>
+
+<div class="modal" id="winbox" hidden>
+  <div class="card win">
+    <svg viewBox="0 0 120 110"><path d="M30 10h60v22c0 22-14 36-30 36S30 54 30 32z" fill="#ffc83d" stroke="#b07a00" stroke-width="4"/><path d="M30 18H14c0 18 8 26 18 26M90 18h16c0 18-8 26-18 26" fill="none" stroke="#b07a00" stroke-width="5"/><rect x="52" y="66" width="16" height="18" fill="#e0a800"/><rect x="34" y="84" width="52" height="16" rx="5" fill="#7a3f17"/><path d="M60 22l5 10 11 1-8 7 3 11-11-6-11 6 3-11-8-7 11-1z" fill="#fff6c9"/></svg>
+    <h2 id="wname">Winner!</h2>
+    <p id="wsub">Reached 100 first.</p>
+    <button class="big" id="again">Play again</button>
+    <button class="ghost" id="resetup">Change players</button>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SNAKES={99:4,93:73,87:48,74:53,62:18,49:11,46:25,16:6};
+const LADDERS={2:38,8:31,21:42,28:84,36:44,51:67,71:91,80:100};
+const COLORS=[{c:'#e8453c',n:'Ruby'},{c:'#2f7bff',n:'Sky'},{c:'#22b04b',n:'Leaf'},{c:'#ffb400',n:'Sunny'}];
+const SNAKE_COL=[['#8e2de2','#ffd23f','#d9a8ff'],['#2fbf4a','#11692a','#a8f0b8'],['#ff8a1f','#a84400','#ffd0a0'],['#ef3b4d','#7d0f1e','#ffb3bb'],['#13b5b1','#05605e','#a5f0ee'],['#ff5fa2','#9c1456','#ffc4dd'],['#9ad31a','#4a7300','#dcf79a'],['#2f7bff','#103b97','#b3d0ff']];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- state ---------- */
+let S={phase:'setup',count:2,exact:true,turn:0,players:COLORS.map((c,i)=>({name:c.n,color:c.c,cpu:i%2===1,pos:[27,63,0,0][i],rolls:0}))};
+let busy=false,cpuT=null,prefs={sfx:true,mus:true};
+try{const p=JSON.parse(localStorage.getItem('snl-prefs')||'null');if(p)prefs=Object.assign(prefs,p)}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem('snl-prefs',JSON.stringify(prefs))}catch(e){}};
+const act=()=>S.players.slice(0,S.count);
+const cur=()=>S.players[S.turn];
+
+/* ---------- board geometry ---------- */
+function cxy(n){const r=Math.floor((n-1)/10);let c=(n-1)%10;if(r%2)c=9-c;return[c*100+50,950-r*100]}
+function snakeGeo(h,t,big){
+  const[x1,y1]=cxy(h),[x2,y2]=cxy(t),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+  const waves=big?3.5:Math.max(1.5,L/230),amp=big?72:Math.min(42,18+L*.06),N=big?110:70,pts=[];
+  for(let i=0;i<=N;i++){const t=i/N,e=Math.sin(Math.PI*t)**.7,o=amp*e*Math.sin(t*waves*Math.PI*2);pts.push([x1+dx*t+nx*o,y1+dy*t+ny*o])}
+  return pts;
+}
+function snakeSVG(h,t,k){
+  const big=h==99,pts=snakeGeo(h,t,big),[body,spot,belly]=SNAKE_COL[k%SNAKE_COL.length],N=pts.length-1;
+  const W=i=>{const t=i/N;return big?(t<.06?40+t*200:58*(1-t)+8):(t<.06?24+t*120:32*(1-t)+6)};
+  const L=[],R=[],nor=[];
+  for(let i=0;i<=N;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(N,i+1)];let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;const n=[-ty/l,tx/l];nor.push(n);const w=W(i)/2;L.push([pts[i][0]+n[0]*w,pts[i][1]+n[1]*w]);R.push([pts[i][0]-n[0]*w,pts[i][1]-n[1]*w])}
+  const f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+  const d='M'+L.map(f).join('L')+'L'+R.reverse().map(f).join('L')+'Z';
+  let spots='';for(let i=6;i<N-4;i+=big?4:5){const w=W(i),s=(i/(big?4:5))%2?1:-1,n=nor[i];spots+=`<circle cx="${(pts[i][0]+n[0]*w*.16*s).toFixed(1)}" cy="${(pts[i][1]+n[1]*w*.16*s).toFixed(1)}" r="${(w*.2).toFixed(1)}" fill="${spot}"/>`}
+  const mid=pts.slice(4,N-3).map(f).join('L');
+  const[hx,hy]=pts[0],p3=pts[4],ang=Math.atan2(hy-p3[1],hx-p3[0])*180/Math.PI;
+  const rx=big?52:30,ry=big?40:22;
+  const brows=big?`<path d="M${rx*.05} ${-ry*.95} L${rx*.55} ${-ry*.55} M${rx*.05} ${ry*.95} L${rx*.55} ${ry*.55}" stroke="#2a0a3a" stroke-width="6" stroke-linecap="round"/>`:'';
+  const fangs=big?`<path d="M${rx*.82} ${-ry*.35} l10 -3 l-8 12z M${rx*.82} ${ry*.35} l10 3 l-8 -12z" fill="#fff" stroke="#2a0a3a" stroke-width="2"/>`:'';
+  return `<g>
+  <path d="${d}" fill="rgba(0,0,0,.22)" transform="translate(7 9)"/>
+  <path d="${d}" fill="${body}" stroke="rgba(30,10,40,.7)" stroke-width="${big?4:3}" stroke-linejoin="round"/>
+  <path d="M${mid}" fill="none" stroke="${belly}" stroke-width="${big?10:6}" stroke-linecap="round" opacity=".45"/>
+  ${spots}
+  <g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${ang.toFixed(1)})">
+   <path class="tongue" d="M${rx-6} 0 L${rx+20} 0 L${rx+30} -8 M${rx+20} 0 L${rx+30} 8" stroke="#e8213a" stroke-width="${big?5:3.5}" fill="none" stroke-linecap="round"/>
+   <ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="${body}" stroke="rgba(30,10,40,.75)" stroke-width="${big?4:3}"/>
+   <ellipse cx="${-rx*.15}" cy="0" rx="${rx*.55}" ry="${ry*.45}" fill="${spot}" opacity=".5"/>
+   ${fangs}
+   <circle cx="${rx*.3}" cy="${-ry*.5}" r="${ry*.34}" fill="#fff"/><circle cx="${rx*.3}" cy="${ry*.5}" r="${ry*.34}" fill="#fff"/>
+   <circle cx="${rx*.4}" cy="${-ry*.5}" r="${ry*.18}" fill="#111"/><circle cx="${rx*.4}" cy="${ry*.5}" r="${ry*.18}" fill="#111"/>
+   <circle cx="${rx*.85}" cy="${-ry*.18}" r="2.5" fill="#111"/><circle cx="${rx*.85}" cy="${ry*.18}" r="2.5" fill="#111"/>
+   ${brows}
+  </g></g>`;
+}
+function ladderSVG(a,b){
+  const[x1,y1]=cxy(a),[x2,y2]=cxy(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy*21,ny=ux*21;
+  const sx=x1-ux*22,sy=y1-uy*22,ex=x2+ux*16,ey=y2+uy*16,n=Math.max(2,Math.round(L/44));
+  const rail=(o,c,w)=>`<line x1="${(sx+o*nx).toFixed(1)}" y1="${(sy+o*ny).toFixed(1)}" x2="${(ex+o*nx).toFixed(1)}" y2="${(ey+o*ny).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let rungs='',rungsHi='',sh='';
+  for(let k=1;k<n;k++){const t=k/n,px=x1+dx*t,py=y1+dy*t,seg=`x1="${(px+nx).toFixed(1)}" y1="${(py+ny).toFixed(1)}" x2="${(px-nx).toFixed(1)}" y2="${(py-ny).toFixed(1)}"`;rungs+=`<line ${seg} stroke="#5e2f10" stroke-width="10" stroke-linecap="round"/>`;rungsHi+=`<line ${seg} stroke="#f0b26a" stroke-width="5" stroke-linecap="round"/>`}
+  return `<g><g transform="translate(6 8)" opacity=".22">${rail(1,'#000',13)}${rail(-1,'#000',13)}</g>${rungs}${rungsHi}${rail(1,'#5e2f10',14)}${rail(-1,'#5e2f10',14)}${rail(1,'#d68a43',8)}${rail(-1,'#d68a43',8)}</g>`;
+}
+function buildBoard(){
+  const pal=['#ffe9a8','#ffc8d9','#c9f2d8','#cfe6ff','#e6d6ff'];
+  let cells='',nums='';
+  for(let n=1;n<=100;n++){const[x,y]=cxy(n),r=Math.floor((n-1)/10),c=(x-50)/100;const fill=n==100?'#ffc83d':pal[(r*2+c)%5];
+    cells+=`<rect x="${x-50}" y="${y-50}" width="100" height="100" fill="${fill}"/>`;
+    nums+=`<text x="${x-42}" y="${y-22}" font-size="24" font-weight="800" fill="rgba(42,33,64,.55)">${n}</text>`}
+  let grid='';for(let i=1;i<10;i++)grid+=`<line x1="${i*100}" y1="0" x2="${i*100}" y2="1000"/><line x1="0" y1="${i*100}" x2="1000" y2="${i*100}"/>`;
+  const[fx,fy]=cxy(100),[sx,sy]=cxy(1);
+  const star=`<path transform="translate(${fx} ${fy+8})" d="M0-30l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#fff6c9" stroke="#b07a00" stroke-width="3"/>`;
+  const labels=`<text x="${sx}" y="${sy+36}" text-anchor="middle" font-size="19" font-weight="800" fill="#2a2140" opacity=".7">START</text><text x="${fx}" y="${fy+44}" text-anchor="middle" font-size="17" font-weight="800" fill="#7a4f00">FINISH</text>`;
+  const ladders=Object.entries(LADDERS).map(([a,b])=>ladderSVG(+a,+b)).join('');
+  const snakes=Object.entries(SNAKES).sort((a,b)=>(a[0]==99)-(b[0]==99)).map(([h,t],k)=>snakeSVG(+h,+t,h==99?0:k+1)).join('');
+  $('board').innerHTML=`<svg viewBox="0 0 1000 1000" font-family="'Baloo 2',Nunito,sans-serif" aria-label="Snakes and ladders board">${cells}<g stroke="rgba(120,90,60,.18)" stroke-width="2">${grid}</g>${nums}${star}${labels}${ladders}${snakes}</svg>`;
+}
+
+/* ---------- tokens ---------- */
+const pawn=c=>`<svg viewBox="0 0 40 54"><ellipse cx="20" cy="50" rx="14" ry="4" fill="rgba(0,0,0,.3)"/><path d="M7 48c0-10 6-16 8-22h10c2 6 8 12 8 22z" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="16" r="10" fill="${c}" stroke="#fff" stroke-width="2.5"/><circle cx="16.5" cy="12.5" r="3.2" fill="#fff" opacity=".6"/></svg>`;
+const toks=COLORS.map((c,i)=>{const d=document.createElement('div');d.className='tok';d.style.setProperty('--c',c.c);d.innerHTML=pawn(c.c);$('toks').appendChild(d);return d});
+function place(el,x,y){el.style.left=x/10+'%';el.style.top=y/10+'%';el.style.zIndex=Math.round(y)}
+function layout(skip){
+  const groups={};act().forEach((p,i)=>{if(p.pos>0)(groups[p.pos]=groups[p.pos]||[]).push(i)});
+  toks.forEach((el,i)=>{const p=S.players[i];el.hidden=i>=S.count||p.pos<1;el.classList.toggle('cur',S.phase==='play'&&i===S.turn);if(el.hidden||i===skip)return;
+    const g=groups[p.pos],k=g.indexOf(i),m=g.length;const[x,y]=cxy(p.pos);place(el,x+(k-(m-1)/2)*(m>2?22:28),y+(m>1?(k%2)*10-5:0))});
+}
+function hop(el){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}
+function slide(i,pts,dur,tick){
+  const el=toks[i];el.style.transition='none';const t0=performance.now();let last=-1;
+  return new Promise(res=>{const f=now=>{const t=Math.min(1,(now-t0)/dur),e=t<.5?2*t*t:1-((-2*t+2)**2)/2,q=e*(pts.length-1),j=Math.min(pts.length-2,Math.floor(q)),u=q-j;
+    place(el,pts[j][0]+(pts[j+1][0]-pts[j][0])*u,pts[j][1]+(pts[j+1][1]-pts[j][1])*u);
+    if(tick){const s=Math.floor(e*8);if(s!==last){last=s;tick(s)}}
+    if(t<1)requestAnimationFrame(f);else{el.style.transition='';res()}};requestAnimationFrame(f)});
+}
+
+/* ---------- audio ---------- */
+let AC=null,master,sfxG,musG,noiseBuf;
+function audio(){
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    AC=new C();const comp=AC.createDynamicsCompressor();master=AC.createGain();master.gain.value=.9;master.connect(comp);comp.connect(AC.destination);
+    sfxG=AC.createGain();sfxG.connect(master);musG=AC.createGain();musG.gain.value=0;musG.connect(master);
+    noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);
+    setInterval(sched,60)}
+  if(AC.state!=='running')AC.resume().catch(()=>{});
+  return AC;
+}
+function tone(f,t0,dur,type,vol,dest,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(dest||sfxG);o.start(t0);o.stop(t0+dur+.05);return o}
+function noise(t0,dur,vol,freq,q,type){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=q||1;const g=AC.createGain();
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f);f.connect(g);g.connect(sfxG);s.start(t0);s.stop(t0+dur+.05);return f}
+const ok=()=>prefs.sfx&&audio();
+const sfx={
+  dice(){if(!ok())return;const n=AC.currentTime;for(let i=0;i<10;i++){const t=n+i*.072+Math.random()*.02;noise(t,.05,.5,1800+Math.random()*3000,4);tone(200+Math.random()*120,t,.04,'triangle',.12)}
+    tone(140,n+.82,.18,'sine',.5,0,55);noise(n+.82,.1,.35,700,1)},
+  hop(k){if(!ok())return;const n=AC.currentTime,f=380+k*9;tone(f,n,.13,'sine',.28,0,f*1.7);tone(f*2,n,.06,'triangle',.06)},
+  ladder(){if(!ok())return;const n=AC.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>{tone(f,n+i*.1,.35,'triangle',.22);tone(f*2,n+i*.1,.2,'sine',.06)})},
+  rung(k){if(!ok())return;tone(500+k*90,AC.currentTime,.12,'square',.05)},
+  snake(big){if(!ok())return;const n=AC.currentTime,d=big?1.8:1.2;const f=noise(n,d*.7,.32,5000,.8,'highpass');f.frequency.exponentialRampToValueAtTime(2500,n+d*.7);
+    const o=tone(big?520:640,n+.15,d,'sawtooth',big?.2:.14,0,big?50:80);const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=big?6:9;lg.gain.value=big?40:25;lfo.connect(lg);lg.connect(o.frequency);lfo.start(n);lfo.stop(n+d+.2);
+    if(big)tone(90,n+.2,d,'square',.12,0,40)},
+  six(){if(!ok())return;const n=AC.currentTime;tone(1319,n,.7,'sine',.22);tone(1760,n+.12,.8,'sine',.2);tone(2637,n+.12,.4,'sine',.05)},
+  boing(){if(!ok())return;const n=AC.currentTime,o=tone(320,n,.45,'sine',.3,0,90);const l=AC.createOscillator(),g=AC.createGain();l.frequency.value=14;g.gain.value=40;l.connect(g);g.connect(o.frequency);l.start(n);l.stop(n+.5)},
+  turn(){if(!ok())return;const n=AC.currentTime;tone(660,n,.14,'sine',.12);tone(880,n+.09,.18,'sine',.12)},
+  click(){if(!ok())return;tone(900,AC.currentTime,.06,'triangle',.15)},
+  win(){if(!ok())return;const n=AC.currentTime;[[523,0],[659,.14],[784,.28],[1047,.42],[784,.62],[1047,.76]].forEach(([f,t])=>{tone(f,n+t,.3,'square',.08);tone(f,n+t,.35,'triangle',.2)});
+    [523,659,784,1047].forEach(f=>tone(f,n+.95,1.6,'triangle',.14));for(let i=0;i<14;i++)tone(1500+Math.random()*2000,n+1+i*.07,.15,'sine',.06)}
+};
+/* gentle marimba music */
+const SCALE=[261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99,880],BASS=[[130.81,196],[110,164.81],[87.31,130.81],[98,146.83]];
+let nextT=0,step=0,mi=4;
+function sched(){
+  if(!AC||!prefs.mus||AC.state!=='running'){nextT=0;return}
+  if(nextT<AC.currentTime)nextT=AC.currentTime+.05;
+  while(nextT<AC.currentTime+.3){const bar=Math.floor(step/8)%4,s=step%8;
+    if(s===0)tone(BASS[bar][0],nextT,1.1,'triangle',.3,musG);
+    if(s===4)tone(BASS[bar][1],nextT,.9,'triangle',.22,musG);
+    if(s%2===0||Math.random()<.35){mi=Math.max(0,Math.min(SCALE.length-1,mi+[-2,-1,1,2,0][Math.floor(Math.random()*5)]));tone(SCALE[mi],nextT,.55,'sine',.16,musG);tone(SCALE[mi]*4,nextT,.1,'sine',.04,musG)}
+    nextT+=.3;step++}
+}
+function setMusic(){if(!AC)return;const t=AC.currentTime;musG.gain.cancelScheduledValues(t);musG.gain.setTargetAtTime(prefs.mus?.4:0,t,.3)}
+
+/* ---------- dice ---------- */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+$('cube').innerHTML=[1,2,3,4,5,6].map(v=>`<div class="face f${v}">${Array.from({length:9},(_,i)=>PIPS[v].includes(i)?'<span class="pip"></span>':'<span></span>').join('')}</div>`).join('');
+const ROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};let spins=0;
+function showDie(v,spin){if(spin)spins+=2;const[rx,ry]=ROT[v];$('cube').style.transform=`rotateX(-16deg) rotateY(20deg) rotateX(${rx+360*spins}deg) rotateY(${ry+360*spins+(spin?360:0)}deg)`}
+
+/* ---------- ui ---------- */
+function msg(t){$('msg').textContent=t}
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3800)}
+function renderPanel(){
+  $('plist').innerHTML=act().map((p,i)=>`<div class="pc${S.phase==='play'&&i===S.turn?' on':''}" style="--c:${p.color}">${pawn(p.color)}<span class="nm"></span><span class="sq">${p.pos?p.pos:'Ready'}</span></div>`).join('');
+  [...$('plist').children].forEach((el,i)=>{const p=S.players[i];el.querySelector('.nm').textContent=p.name;if(p.cpu){const c=document.createElement('span');c.className='chip';c.textContent='CPU';el.querySelector('.nm').appendChild(c)}});
+  const c=S.phase==='play'?cur().color:'#e8453c';document.documentElement.style.setProperty('--c',c);
+  document.querySelectorAll('.face').forEach(f=>f.style.setProperty('--c',c));
+  $('bRoll').disabled=busy||S.phase!=='play'||cur().cpu;
+  $('bSfx').classList.toggle('off',!prefs.sfx);$('bMus').classList.toggle('off',!prefs.mus);
+  layout();
+}
+function promptTurn(){
+  if(S.phase!=='play')return;const p=cur();renderPanel();
+  if(p.cpu){msg(`${p.name} is rolling…`);clearTimeout(cpuT);cpuT=setTimeout(()=>roll(true),950)}
+  else msg(`${p.name}, tap Roll or the die!`);
+}
+
+/* ---------- game flow ---------- */
+async function roll(fromCpu){
+  if(busy||S.phase!=='play')return;const i=S.turn,p=cur();if(p.cpu&&!fromCpu)return;
+  audio();busy=true;renderPanel();
+  const v=1+Math.floor(Math.random()*6);p.rolls++;
+  sfx.dice();showDie(v,true);msg(`${p.name} is rolling…`);await sleep(950);
+  msg(`${p.name} rolled ${v}!`);if(v===6)sfx.six();await sleep(350);
+  if(p.pos+v>100&&S.exact){sfx.boing();msg(`${p.name} needs exactly ${100-p.pos} to win. Stay put!`);await sleep(1300);return endTurn(false)}
+  const el=toks[i];let steps=v,dir=1;
+  if(p.pos===0){p.pos=1;layout();el.hidden=false;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');sfx.hop(0);renderPanel();await sleep(320);steps--}
+  for(let k=1;k<=steps;k++){if(p.pos===100)dir=-1;p.pos+=dir;layout();hop(el);sfx.hop(k);renderPanel();await sleep(250)}
+  if(dir<0){msg(`Bounce! ${p.name} bounces back to ${p.pos}.`);sfx.boing();await sleep(700)}
+  if(LADDERS[p.pos]){const a=p.pos,b=LADDERS[a];msg(b===100?`WOW! ${p.name} found the golden ladder to 100!`:`Yay! ${p.name} climbs the ladder to ${b}!`);sfx.ladder();
+    await slide(i,[cxy(a),cxy(b)],Math.min(1600,500+(b-a)*14),s=>sfx.rung(s));p.pos=b;layout();renderPanel();await sleep(350)}
+  else if(SNAKES[p.pos]){const h=p.pos,t=SNAKES[h],big=h===99;msg(big?`OH NO! The giant python on 99 swallows ${p.name}! Down to ${t}!`:`Hisss! A snake bites ${p.name}. Slide down to ${t}.`);sfx.snake(big);
+    await slide(i,snakeGeo(h,t,big),big?2300:Math.min(1800,700+(h-t)*16));p.pos=t;layout();renderPanel();await sleep(400)}
+  if(p.pos===100)return win(i);
+  endTurn(v===6);
+}
+function endTurn(again){
+  busy=false;
+  if(again){msg(`${cur().name} rolled a six. Roll again!`);renderPanel();sfx.six();setTimeout(promptTurn,700);return}
+  S.turn=(S.turn+1)%S.count;sfx.turn();promptTurn();
+}
+function win(i){
+  busy=false;S.phase='won';S.winner=i;const p=S.players[i];renderPanel();msg(`${p.name} wins!`);sfx.win();confetti(p.color);
+  $('wname').textContent=`${p.name} wins!`;$('wsub').textContent=`Reached 100 in ${p.rolls} rolls.`;
+  setTimeout(()=>{$('winbox').hidden=false},900);
+}
+function startGame(){
+  clearTimeout(cpuT);act().forEach(p=>{p.pos=0;p.rolls=0});S.turn=0;S.phase='play';busy=false;
+  $('setup').hidden=true;$('winbox').hidden=true;audio();setMusic();sfx.click();showDie(1,false);
+  msg(`${cur().name} goes first!`);setTimeout(promptTurn,500);renderPanel();
+}
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  document.querySelectorAll('#count button').forEach(b=>b.classList.toggle('on',+b.dataset.n===S.count));
+  $('rows').innerHTML=act().map((p,i)=>`<div class="prow" style="--c:${p.color}">${pawn(p.color)}<input id="name${i}" maxlength="12" aria-label="Player ${i+1} name"><button class="kind${p.cpu?' cpu':''}" id="kind${i}">${p.cpu?'Computer':'Human'}</button></div>`).join('');
+  act().forEach((p,i)=>{const inp=$('name'+i);inp.value=p.name;inp.oninput=()=>{p.name=inp.value.trim()||COLORS[i].n};
+    $('kind'+i).onclick=()=>{p.cpu=!p.cpu;sfx.click();renderSetup()}});
+  $('exact').classList.toggle('on',S.exact);
+}
+$('count').onclick=e=>{const n=+e.target.dataset.n;if(n){S.count=n;audio();sfx.click();renderSetup();renderPanel()}};
+$('exact').onclick=()=>{S.exact=!S.exact;audio();sfx.click();renderSetup()};
+$('start').onclick=startGame;
+$('again').onclick=startGame;
+$('resetup').onclick=()=>{$('winbox').hidden=true;openSetup()};
+function openSetup(){clearTimeout(cpuT);S.phase='setup';renderSetup();renderPanel();$('setup').hidden=false;msg('Pick players to begin.')}
+$('bNew').onclick=()=>{audio();sfx.click();openSetup()};
+$('bRoll').onclick=()=>roll(false);
+$('die').onclick=()=>roll(false);
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&S.phase==='play'&&e.target.tagName!=='INPUT'){e.preventDefault();roll(false)}});
+$('bSfx').onclick=()=>{prefs.sfx=!prefs.sfx;savePrefs();audio();sfx.click();renderPanel()};
+$('bMus').onclick=()=>{prefs.mus=!prefs.mus;savePrefs();audio();setMusic();renderPanel()};
+$('bFs').onclick=async()=>{audio();sfx.click();const d=document,el=d.documentElement;
+  try{if(d.fullscreenElement||d.webkitFullscreenElement){await(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+    else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)throw 0;await f.call(el)}}
+  catch(e){toast('Fullscreen is blocked here. In Safari tap Share, then "Add to Home Screen", or open the page on its own.')}};
+document.addEventListener('visibilitychange',()=>{if(AC&&!document.hidden&&AC.state!=='running')AC.resume().catch(()=>{})});
+
+/* ---------- confetti ---------- */
+function confetti(main){
+  const cv=$('fx'),ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.scale(dpr,dpr);
+  const cols=[main,'#ffc83d','#fff','#2f7bff','#22b04b','#e8453c','#ff5fa2'];
+  const ps=Array.from({length:180},()=>({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:6+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function f(now){ctx.clearRect(0,0,innerWidth,innerHeight);ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore()});
+    if(now-t0<4000)requestAnimationFrame(f);else ctx.clearRect(0,0,innerWidth,innerHeight)})(t0);
+}
+
+/* ---------- boot ---------- */
+function boot(data){
+  if(data&&data.players&&data.phase){S=Object.assign(S,data);if(S.phase==='play'){busy=false;$('setup').hidden=true;renderPanel();setTimeout(promptTurn,600);msg('Welcome back! Tap Roll to continue.')}else openSetup()}
+  else openSetup();
+}
+buildBoard();showDie(5,false);
+window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
