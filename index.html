@@ -134,8 +134,8 @@ h1{font:800 clamp(20px,2.4vw,30px)/1 "Baloo 2",system-ui,sans-serif;margin:0 0 6
 <script>
 {
 const $=id=>document.getElementById(id);
-const SNAKES={99:6,97:78,95:75,93:73,87:66,64:60,62:19,54:34,49:11,44:26,37:16,17:7};
-const LADDERS={4:14,9:31,20:38,28:47,40:59,51:67,57:76,63:81,71:91};
+const SNAKES={99:6,94:71,89:53,76:58,66:45,54:31,43:18,40:3,27:5};
+const LADDERS={4:25,8:30,13:46,21:39,33:49,42:63,50:69,62:81,74:92};
 const COLORS=[{c:'#e8453c',n:'Ruby'},{c:'#2f7bff',n:'Sky'},{c:'#22b04b',n:'Leaf'},{c:'#ffb400',n:'Sunny'}];
 const SNAKE_COL=[['#8e2de2','#ffd23f','#d9a8ff'],['#2fbf4a','#11692a','#a8f0b8'],['#ff8a1f','#a84400','#ffd0a0'],['#ef3b4d','#7d0f1e','#ffb3bb'],['#13b5b1','#05605e','#a5f0ee'],['#ff5fa2','#9c1456','#ffc4dd'],['#9ad31a','#4a7300','#dcf79a'],['#2f7bff','#103b97','#b3d0ff']];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -334,7 +334,7 @@ function Ctrl(){return html`<div className="ctrl">
 function Seg({opts,val,set}){return html`<div className="seg">${opts.map(([v,l])=>html`<button key=${v} className=${val===v?'on':''} onClick=${()=>{audio();sfx.click();set(v);up()}}>${l}</button>`)}</div>`}
 function Setup(){return html`<div className="modal"><div className="card">
   <h2>Who's playing?</h2>
-  <p>Each player rolls from their own corner. Watch out for the giant python on 99!</p>
+  <p>Each player rolls from their own corner. Roll a 6 to get a token onto the board. Watch out for the giant python on 99!</p>
   <div className="lbl">Players</div>
   <${Seg} opts=${[[2,'2'],[3,'3'],[4,'4']]} val=${S.count} set=${v=>S.count=v}/>
   ${act().map((p,i)=>html`<div className="prow" key=${i} style=${{'--c':p.color}}><${Disc} c=${p.color} n=${i+1}/>
@@ -366,10 +366,10 @@ function App(){
 function promptTurn(){
   if(S.phase!=='play')return;const i=S.turn,p=cur();
   if(p.cpu){U.hint[i]='Rolling…';msg(`${p.name}'s turn (computer).`);clearTimeout(cpuT);cpuT=setTimeout(()=>roll(true,i),950)}
-  else{U.hint[i]='Tap the die to roll!';msg(`${p.name}'s turn. Tap your die!`)}
+  else{const out=toks(p).every(x=>x===0||x===100);U.hint[i]=out?'Roll a 6 to start!':'Tap the die to roll!';msg(out?`${p.name}'s turn. Roll a 6 to get on the board!`:`${p.name}'s turn. Tap your die!`)}
 }
 function landing(x,v){let t=x+v;if(t>100)t=200-t;return LADDERS[t]||SNAKES[t]||t}
-function cpuPick(p,v,ks){let best=ks[0],bs=-1e9;ks.forEach(k=>{const x=p.t[k],f=landing(x,v),s=f-x+(f===100?200:0)+(SNAKES[x+v]?-30:0);if(s>bs){bs=s;best=k}});return best}
+function cpuPick(p,v,ks){let best=ks[0],bs=-1e9;ks.forEach(k=>{const x=p.t[k],f=x===0?8:landing(x,v),s=f-x+(f===100?200:0)+(SNAKES[x+v]?-30:0);if(s>bs){bs=s;best=k}});return best}
 async function roll(fromCpu,who){
   if(busy||S.phase!=='play')return;const i=S.turn,p=cur();
   if(who!==undefined&&who!==i)return;if(p.cpu&&!fromCpu)return;
@@ -378,8 +378,8 @@ async function roll(fromCpu,who){
   await sleep(950);
   p.last=v;U.bump[i]++;U.hint[i]=v===6?'Six! You roll again after.':`You rolled ${v}`;msg(`${p.name} rolled ${v}!`);if(v===6)sfx.six();
   await sleep(400);
-  const ks=toks(p).map((x,k)=>x<100&&(!S.exact||x+v<=100)?k:-1).filter(k=>k>=0);
-  if(!ks.length){sfx.boing();msg(S.tokens>1?`No token can move. ${p.name} stays put.`:`${p.name} needs exactly ${100-p.t[0]} to win. Stay put!`);await sleep(1300);return endTurn(false)}
+  const ks=toks(p).map((x,k)=>x===0?(v===6?k:-1):x<100&&(!S.exact||x+v<=100)?k:-1).filter(k=>k>=0);
+  if(!ks.length){sfx.boing();const allStart=toks(p).every(x=>x===0||x===100);U.hint[i]=allStart?'Need a 6 to start!':'No move';msg(allStart?`${p.name} needs a 6 to get on the board.`:S.tokens>1?`No token can move. ${p.name} stays put.`:`${p.name} needs exactly ${100-p.t[0]} to win. Stay put!`);await sleep(1300);return endTurn(false)}
   let k=ks[0];
   if(ks.length>1&&new Set(ks.map(k=>p.t[k])).size>1){
     if(p.cpu){k=cpuPick(p,v,ks);await sleep(300)}
@@ -392,7 +392,7 @@ async function roll(fromCpu,who){
 }
 async function move(i,k,v){
   const p=S.players[i],key=i+'-'+k;let steps=v,dir=1;
-  if(p.t[k]===0){p.t[k]=1;anim(key,'pop');sfx.hop(0);await sleep(320);steps--}
+  if(p.t[k]===0){p.t[k]=1;anim(key,'pop');sfx.ladder();msg(`${p.name} rolled a 6 and enters the board!`);await sleep(600);return}
   for(let s=1;s<=steps;s++){if(p.t[k]===100)dir=-1;p.t[k]+=dir;anim(key,'hop');sfx.hop(s);await sleep(250)}
   if(dir<0){msg(`Bounce! ${p.name} bounces back to ${p.t[k]}.`);sfx.boing();await sleep(700)}
   const a=p.t[k];
