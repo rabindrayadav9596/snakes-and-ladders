@@ -330,7 +330,7 @@ function Station({i,corner}){
     <div className="sthead"><${Disc} c=${p.color} n=${i+1}/><span className="nm">${p.name||COLORS[i].n}${p.cpu?html`<span className="chip">CPU</span>`:null}</span>${multi?null:html`<span className="sq">${p.t[0]?html`Sq <b>${p.t[0]}</b>`:html`<b>Start</b>`}</span>`}</div>
     <div className="dicerow">
       <button className=${'scene'+(U.rolling[i]?' rolling':'')} disabled=${!can} aria-label=${'Roll for '+(p.name||COLORS[i].n)} onClick=${()=>roll(false,i)}>
-        <div className=${'cube v'+U.dice[i]} style=${{transform:`rotateX(-26deg) rotateY(32deg) rotateX(${rx+360*s}deg) rotateY(${ry+360*s}deg)`}} dangerouslySetInnerHTML=${{__html:CUBE}}></div></button>
+        <div className=${'cube v'+U.dice[i]} style=${{transform:`rotateX(-11deg) rotateY(12deg) rotateX(${rx+360*s}deg) rotateY(${ry+360*s}deg)`}} dangerouslySetInnerHTML=${{__html:CUBE}}></div></button>
       <div key=${U.bump[i]} className=${'num'+(U.bump[i]?' bump':'')}>${p.last||''}</div>
     </div>
     ${where}
