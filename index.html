@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .tc .dsc{width:24px}
 .tc.can{background:var(--c);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 40%,transparent);animation:ring .8s ease-in-out infinite}
 .tc.home{opacity:.6}
-.dicerow{display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.5vmin,26px);padding:calc(var(--d)*.22) calc(var(--d)*.18)}
+.dicerow{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.5vmin,26px);padding:calc(var(--d)*.22) calc(var(--d)*.18)}
 .scene{width:var(--d);height:var(--d);perspective:700px;--d:clamp(40px,8.5vmin,88px);flex:none;position:relative}
 .scene:disabled{cursor:default}
 .scene::after{content:"";position:absolute;left:6%;right:6%;bottom:-10%;height:14%;border-radius:50%;background:rgba(0,0,0,.3);filter:blur(3px);z-index:-1}
@@ -95,7 +95,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .num{font:800 clamp(34px,8vmin,72px)/1 "Baloo 2",sans-serif;color:var(--c);min-width:1ch;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.15)}
 .num.bump{animation:bump .4s ease-out}
 @keyframes bump{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
-.hint{font-weight:900;font-size:14px;text-align:center;min-height:1.2em;line-height:1.2}
+.hint{position:relative;z-index:2;font-weight:900;font-size:14px;text-align:center;min-height:1.2em;line-height:1.2}
 .info{position:fixed;z-index:4;text-align:center;left:max(var(--pad),env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);width:min(260px,var(--gap))}
 h1{font:800 clamp(20px,2.4vw,30px)/1 "Baloo 2",system-ui,sans-serif;margin:0 0 6px;color:#fff3c4;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .msg{font-weight:800;font-size:15px;line-height:1.3}
@@ -330,7 +330,7 @@ function Station({i,corner}){
     <div className="sthead"><${Disc} c=${p.color} n=${i+1}/><span className="nm">${p.name||COLORS[i].n}${p.cpu?html`<span className="chip">CPU</span>`:null}</span>${multi?null:html`<span className="sq">${p.t[0]?html`Sq <b>${p.t[0]}</b>`:html`<b>Start</b>`}</span>`}</div>
     <div className="dicerow">
       <button className=${'scene'+(U.rolling[i]?' rolling':'')} disabled=${!can} aria-label=${'Roll for '+(p.name||COLORS[i].n)} onClick=${()=>roll(false,i)}>
-        <div className=${'cube v'+U.dice[i]} style=${{transform:`rotateX(-11deg) rotateY(12deg) rotateX(${rx+360*s}deg) rotateY(${ry+360*s}deg)`}} dangerouslySetInnerHTML=${{__html:CUBE}}></div></button>
+        <div className=${'cube v'+U.dice[i]} style=${{transform:`rotateX(0deg) rotateY(0deg) rotateX(${rx+360*s}deg) rotateY(${ry+360*s}deg)`}} dangerouslySetInnerHTML=${{__html:CUBE}}></div></button>
       <div key=${U.bump[i]} className=${'num'+(U.bump[i]?' bump':'')}>${p.last||''}</div>
     </div>
     ${where}
