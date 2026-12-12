@@ -23,16 +23,17 @@
    TYPE Baloo 2 display + Nunito text
    LAYOUT board centred at full height (landscape) or full width (portrait); four stations pinned to the screen corners */
 :root{color-scheme:dark;--bg:#0c2f25;--bg2:#145a42;--ink:#fff8e7;--card:#fffaf0;--cardink:#2a2140;--wood:#b8692f;--wood2:#7a3f17;--gold:#ffc83d;--pad:12px;
---vh:100vh;--bs:min(calc(var(--vh) - 2*var(--pad)),calc(100vw - 300px));--gap:calc((100vw - var(--bs))/2 - 2*var(--pad))}
+--vh:100vh;--side:clamp(118px,15.5vw,240px)}
 @supports (height:100dvh){:root{--vh:100dvh}}
-@media (orientation:portrait){:root{--bs:min(calc(100vw - 2*var(--pad)),calc(var(--vh) - 300px));--gap:calc((var(--vh) - var(--bs))/2 - 2*var(--pad))}}
+
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:radial-gradient(120% 90% at 50% 40%,var(--bg2),var(--bg) 70%);color:var(--ink);font:600 16px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 .loading{position:fixed;inset:0;display:grid;place-items:center;font:800 28px "Baloo 2",sans-serif;color:#fff3c4}
-.app{position:fixed;inset:0;display:grid;place-items:center}
-.frame{width:var(--bs);height:var(--bs);position:relative;border-radius:clamp(12px,2vw,24px);background:linear-gradient(145deg,#d98a45,var(--wood) 40%,var(--wood2));box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.25)}
+.app{position:fixed;inset:0;display:grid;gap:10px;grid-template-columns:var(--side) minmax(0,1fr) var(--side);grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:'c0 board c1' 'info board ctrl' 'c3 board c2';padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.boardcell{grid-area:board;container-type:size;display:grid;place-items:center;min-height:0;min-width:0}
+.frame{width:min(100cqw,100cqh);height:min(100cqw,100cqh);position:relative;border-radius:clamp(12px,2vw,24px);background:linear-gradient(145deg,#d98a45,var(--wood) 40%,var(--wood2));box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.25)}
 .board{position:absolute;inset:2%;border-radius:clamp(6px,1.2vw,12px);overflow:hidden;box-shadow:inset 0 0 0 3px rgba(60,25,5,.5)}
 .board svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .toks{position:absolute;inset:2%;pointer-events:none;z-index:1}
@@ -49,11 +50,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 @keyframes ring{0%,100%{opacity:1;transform:scale(.85)}50%{opacity:.3;transform:scale(1.15)}}
 .tongue{transform-box:fill-box;transform-origin:0 50%;animation:flick 2.6s ease-in-out infinite}
 @keyframes flick{0%,70%,100%{transform:scaleX(.2)}78%,92%{transform:scaleX(1)}}
-.st{position:fixed;z-index:5;container-type:inline-size;width:min(260px,var(--gap));max-height:calc(var(--vh)/2 - 3*var(--pad) - 30px);border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);transition:background .25s,box-shadow .25s,transform .25s,opacity .25s;opacity:.6;overflow:hidden}
-.c0{top:max(var(--pad),env(safe-area-inset-top,0px));left:max(var(--pad),env(safe-area-inset-left,0px))}
-.c1{top:max(var(--pad),env(safe-area-inset-top,0px));right:max(var(--pad),env(safe-area-inset-right,0px))}
-.c2{bottom:max(var(--pad),env(safe-area-inset-bottom,0px));right:max(var(--pad),env(safe-area-inset-right,0px))}
-.c3{bottom:max(var(--pad),env(safe-area-inset-bottom,0px));left:max(var(--pad),env(safe-area-inset-left,0px))}
+.st{position:relative;z-index:5;container-type:inline-size;width:100%;max-height:100%;border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);transition:background .25s,box-shadow .25s,transform .25s,opacity .25s;opacity:.6;overflow:hidden}
+.c0{grid-area:c0;align-self:start}.c1{grid-area:c1;align-self:start}.c2{grid-area:c2;align-self:end}.c3{grid-area:c3;align-self:end}
 .st:not(.on):not(.done){opacity:.38;transform:scale(.93)}
 .st.on{opacity:1;background:var(--c);color:#fff;box-shadow:0 0 0 4px #fff,0 0 34px 8px color-mix(in srgb,var(--c) 70%,transparent),0 14px 34px rgba(0,0,0,.35);transform:scale(1.06);animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 0 0 4px #fff,0 0 22px 4px color-mix(in srgb,var(--c) 60%,transparent),0 14px 34px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 4px #fff,0 0 44px 14px color-mix(in srgb,var(--c) 80%,transparent),0 14px 34px rgba(0,0,0,.35)}}
@@ -71,7 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .st.done{opacity:1}
 .sthead{display:flex;align-items:center;gap:8px;width:100%}
 .dsc{width:32px;flex:none;display:block}.dsc svg{width:100%;display:block}
-.nm{font-weight:900;font-size:18px;font-size:clamp(16px,11.5cqi,26px);line-height:1.1;flex:1;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nm{font-weight:900;font-size:18px;font-size:clamp(16px,11.5cqi,26px);line-height:1.1;flex:1;overflow:hidden;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .chip{display:inline-block;font-size:12px;font-weight:900;padding:1px 7px;border-radius:99px;background:rgba(127,127,127,.25);margin-left:5px;vertical-align:2px}
 .sq{font:800 15px/1.1 Nunito,sans-serif;white-space:nowrap;opacity:.9;text-align:center}
 .sq b{font:800 22px "Baloo 2",sans-serif}
@@ -98,10 +96,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .num.bump{animation:bump .4s ease-out}
 @keyframes bump{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
 .hint{position:relative;z-index:2;font-weight:900;font-size:14px;text-align:center;min-height:1.2em;line-height:1.2}
-.info{position:fixed;z-index:4;text-align:center;left:max(var(--pad),env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);width:min(260px,var(--gap))}
+.info{grid-area:info;align-self:center;text-align:center;min-width:0}
 h1{font:800 clamp(20px,2.4vw,30px)/1 "Baloo 2",system-ui,sans-serif;margin:0 0 6px;color:#fff3c4;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .msg{font-weight:800;font-size:15px;line-height:1.3}
-.ctrl{position:fixed;z-index:4;right:max(var(--pad),env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);width:min(260px,var(--gap));display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ctrl{grid-area:ctrl;align-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .ib{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
 .ib:active{transform:scale(.92)}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -134,15 +132,16 @@ h1{font:800 clamp(20px,2.4vw,30px)/1 "Baloo 2",system-ui,sans-serif;margin:0 0 6
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1d1530;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;max-width:min(520px,calc(100vw - 32px));text-align:center;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (orientation:portrait){
- .st{width:calc(50vw - 1.5*var(--pad) - 70px);max-height:var(--gap);height:var(--gap);max-width:300px}
- .info{top:max(var(--pad),env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:120px;max-height:var(--gap);overflow:hidden}
- .info h1{font-size:18px}.msg{font-size:13px}
- .ctrl{top:auto;bottom:max(var(--pad),env(safe-area-inset-bottom,0px));right:50%;transform:translateX(50%);width:110px}
+ .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:'c0 c1' 'board board' 'info ctrl' 'c3 c2'}
+ .c0,.c1,.c2,.c3{align-self:stretch}
+ .info{text-align:left}.info h1{display:none}.turncard{justify-content:flex-start;margin:0 0 4px;padding:6px 10px;font-size:18px}.turncard .dsc{width:26px}.msg{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .ctrl{justify-content:flex-end;flex-wrap:nowrap}
 }
 @media (max-height:500px),(max-width:500px){.st{padding:8px;gap:5px;border-radius:16px}.nm{font-size:15px}.dsc{width:24px}.sq b{font-size:18px}.hint{font-size:12px}.ib{width:38px;height:38px}h1{display:none}.tc{min-height:26px;font-size:13px}.tc .dsc{width:18px}}
-@media (orientation:portrait) and (max-width:500px){.st{width:calc(50vw - 1.5*var(--pad));height:calc(var(--gap) - 48px);max-width:none}.c0,.c1{top:calc(max(var(--pad),env(safe-area-inset-top,0px)) + 48px)}.c2,.c3{bottom:calc(max(var(--pad),env(safe-area-inset-bottom,0px)) + 48px)}.info{width:calc(100vw - 2*var(--pad));height:40px;display:grid;place-items:center}.ctrl{width:auto;flex-wrap:nowrap}}
-@media (orientation:portrait),(max-height:560px){.st{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'dice head' 'dice sq' 'dice hint';align-content:center;align-items:center;justify-items:start;column-gap:10px;row-gap:5px}.st .dicerow{grid-area:dice;flex-direction:column;gap:2px;padding:calc(var(--d)*.1)}.st .sthead{grid-area:head}.st .sq,.st .tchips{grid-area:sq;justify-content:flex-start;text-align:left}.st .hint{grid-area:hint;text-align:left}.num{font-size:clamp(22px,5vmin,40px)}.nm{font-size:clamp(14px,8cqi,22px)}}
+@media (orientation:portrait) and (max-width:500px){.ib{width:36px;height:36px}.ctrl{gap:5px}.turncard{font-size:15px}.msg{display:none}}
+@media (orientation:portrait),(max-height:560px){.st{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'head head' 'dice sq' 'dice hint';align-content:center;align-items:center;justify-items:start;column-gap:10px;row-gap:5px}.st .dicerow{grid-area:dice;flex-direction:column;gap:2px;padding:calc(var(--d)*.1)}.st .sthead{grid-area:head}.st .sq,.st .tchips{grid-area:sq;justify-content:flex-start;text-align:left}.st .hint{grid-area:hint;text-align:left}.num{font-size:clamp(22px,5vmin,40px)}.nm{font-size:clamp(14px,8cqi,22px)}}
 .steps{margin:0 0 16px;padding-left:1.3em;font-size:17px;line-height:1.5}.steps li{margin-bottom:6px}.steps svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (orientation:landscape) and (max-height:560px){.msg,.info h1{display:none}.turncard{font-size:15px;padding:6px 8px;margin:0;box-shadow:0 0 0 2px #fff}.turncard .dsc{width:22px}.ib{width:34px;height:34px}.ib svg{width:18px;height:18px}.ctrl{gap:4px}.app{gap:6px}.st{padding:6px 8px;row-gap:2px}.st .hint{font-size:12px;padding:2px 8px}.st.on .hint{font-size:12px;padding:2px 8px}}
 @media (prefers-reduced-motion:reduce){.tongue,.tok.cur::before,.tok.pick::after,.tc.can{animation:none}}
 </style>
 </head>
@@ -378,7 +377,7 @@ function App(){
   useEffect(()=>{rerender=force;return()=>{rerender=()=>{}}},[]);
   const cs=CORNERS[S.count],tc=S.phase==='play'?cur().color:null;
   return html`<div className="app">
-    <div className=${'frame'+(tc?' turn':'')} style=${{'--tc':tc||'transparent'}}><${Board}/>${U.tp?html`<div className="turnpop" key=${U.tp.k} style=${{'--tc':U.tp.c}}><div><${Disc} c=${U.tp.c} n=${U.tp.n}/>${U.tp.t}</div></div>`:null}<div className="toks">${tokPositions().map(o=>html`<${Token} key=${o.key} o=${o}/>`)}</div></div>
+    <div className="boardcell"><div className=${'frame'+(tc?' turn':'')} style=${{'--tc':tc||'transparent'}}><${Board}/>${U.tp?html`<div className="turnpop" key=${U.tp.k} style=${{'--tc':U.tp.c}}><div><${Disc} c=${U.tp.c} n=${U.tp.n}/>${U.tp.t}</div></div>`:null}<div className="toks">${tokPositions().map(o=>html`<${Token} key=${o.key} o=${o}/>`)}</div></div></div>
     ${act().map((p,i)=>html`<${Station} key=${i} i=${i} corner=${cs[i]}/>`)}
     <div className="info">${tc?html`<div className="turncard" style=${{'--tc':tc}}><${Disc} c=${tc} n=${S.turn+1}/>${cur().name}'s turn</div>`:html`<h1>Snakes & Ladders</h1>`}<div className="msg" aria-live="polite">${U.msg}</div></div>
     <${Ctrl}/>
