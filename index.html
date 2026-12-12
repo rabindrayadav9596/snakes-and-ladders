@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Snakes">
 <meta name="theme-color" content="#0c2f25">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Snakes and Ladders</title>
 <meta name="claude:search" content="A colourful snakes and ladders board game for 2 to 4 players, human or computer, built with React for tablets. The board fills the screen and each player rolls a 3D die from their own corner; choose 1, 2 or 4 round tokens each, climb ladders and dodge snakes including a giant python on 99. Sound effects, music, fullscreen and confetti.">
@@ -47,7 +49,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 @keyframes ring{0%,100%{opacity:1;transform:scale(.85)}50%{opacity:.3;transform:scale(1.15)}}
 .tongue{transform-box:fill-box;transform-origin:0 50%;animation:flick 2.6s ease-in-out infinite}
 @keyframes flick{0%,70%,100%{transform:scaleX(.2)}78%,92%{transform:scaleX(1)}}
-.st{position:fixed;z-index:5;width:min(260px,var(--gap));max-height:calc(var(--vh)/2 - 3*var(--pad) - 30px);border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);transition:background .25s,box-shadow .25s,transform .25s,opacity .25s;opacity:.6;overflow:hidden}
+.st{position:fixed;z-index:5;container-type:inline-size;width:min(260px,var(--gap));max-height:calc(var(--vh)/2 - 3*var(--pad) - 30px);border-radius:22px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);transition:background .25s,box-shadow .25s,transform .25s,opacity .25s;opacity:.6;overflow:hidden}
 .c0{top:max(var(--pad),env(safe-area-inset-top,0px));left:max(var(--pad),env(safe-area-inset-left,0px))}
 .c1{top:max(var(--pad),env(safe-area-inset-top,0px));right:max(var(--pad),env(safe-area-inset-right,0px))}
 .c2{bottom:max(var(--pad),env(safe-area-inset-bottom,0px));right:max(var(--pad),env(safe-area-inset-right,0px))}
@@ -69,9 +71,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .st.done{opacity:1}
 .sthead{display:flex;align-items:center;gap:8px;width:100%}
 .dsc{width:32px;flex:none;display:block}.dsc svg{width:100%;display:block}
-.nm{font-weight:900;font-size:18px;line-height:1.1;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm{font-weight:900;font-size:18px;font-size:clamp(16px,11.5cqi,26px);line-height:1.1;flex:1;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .chip{display:inline-block;font-size:12px;font-weight:900;padding:1px 7px;border-radius:99px;background:rgba(127,127,127,.25);margin-left:5px;vertical-align:2px}
-.sq{font:800 14px/1 Nunito,sans-serif;white-space:nowrap;opacity:.85}
+.sq{font:800 15px/1.1 Nunito,sans-serif;white-space:nowrap;opacity:.9;text-align:center}
 .sq b{font:800 22px "Baloo 2",sans-serif}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
 .tc{display:flex;align-items:center;gap:4px;padding:3px 8px 3px 3px;border-radius:99px;background:rgba(127,127,127,.18);font:800 15px "Baloo 2",sans-serif;min-height:32px}
@@ -139,6 +141,8 @@ h1{font:800 clamp(20px,2.4vw,30px)/1 "Baloo 2",system-ui,sans-serif;margin:0 0 6
 }
 @media (max-height:500px),(max-width:500px){.st{padding:8px;gap:5px;border-radius:16px}.nm{font-size:15px}.dsc{width:24px}.sq b{font-size:18px}.hint{font-size:12px}.ib{width:38px;height:38px}h1{display:none}.tc{min-height:26px;font-size:13px}.tc .dsc{width:18px}}
 @media (orientation:portrait) and (max-width:500px){.st{width:calc(50vw - 1.5*var(--pad));height:calc(var(--gap) - 48px);max-width:none}.c0,.c1{top:calc(max(var(--pad),env(safe-area-inset-top,0px)) + 48px)}.c2,.c3{bottom:calc(max(var(--pad),env(safe-area-inset-bottom,0px)) + 48px)}.info{width:calc(100vw - 2*var(--pad));height:40px;display:grid;place-items:center}.ctrl{width:auto;flex-wrap:nowrap}}
+@media (orientation:portrait),(max-height:560px){.st{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'dice head' 'dice sq' 'dice hint';align-content:center;align-items:center;justify-items:start;column-gap:10px;row-gap:5px}.st .dicerow{grid-area:dice;flex-direction:column;gap:2px;padding:calc(var(--d)*.1)}.st .sthead{grid-area:head}.st .sq,.st .tchips{grid-area:sq;justify-content:flex-start;text-align:left}.st .hint{grid-area:hint;text-align:left}.num{font-size:clamp(22px,5vmin,40px)}.nm{font-size:clamp(14px,8cqi,22px)}}
+.steps{margin:0 0 16px;padding-left:1.3em;font-size:17px;line-height:1.5}.steps li{margin-bottom:6px}.steps svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.tongue,.tok.cur::before,.tok.pick::after,.tc.can{animation:none}}
 </style>
 </head>
@@ -327,13 +331,13 @@ function Station({i,corner}){
   const multi=S.tokens>1,pick=U.pick&&U.pick.i===i?U.pick.ks:[];
   const where=multi?html`<div className="tchips">${toks(p).map((x,k)=>html`<button key=${k} className=${'tc'+(pick.includes(k)?' can':'')+(x===100?' home':'')} disabled=${!pick.includes(k)} onClick=${()=>pickRes&&pickRes(k)}><${Disc} c=${p.color} n=${i+1}/>${x===100?'Home':x?x:'Start'}</button>`)}</div>`:null;
   return html`<div className=${'st c'+corner+(mine?' on':'')+(S.phase!=='play'?' done':'')} style=${{'--c':p.color}}>
-    <div className="sthead"><${Disc} c=${p.color} n=${i+1}/><span className="nm">${p.name||COLORS[i].n}${p.cpu?html`<span className="chip">CPU</span>`:null}</span>${multi?null:html`<span className="sq">${p.t[0]?html`Sq <b>${p.t[0]}</b>`:html`<b>Start</b>`}</span>`}</div>
+    <div className="sthead"><${Disc} c=${p.color} n=${i+1}/><span className="nm">${p.name||COLORS[i].n}${p.cpu?html`<span className="chip">CPU</span>`:null}</span></div>
     <div className="dicerow">
       <button className=${'scene'+(U.rolling[i]?' rolling':'')} disabled=${!can} aria-label=${'Roll for '+(p.name||COLORS[i].n)} onClick=${()=>roll(false,i)}>
         <div className=${'cube v'+U.dice[i]} style=${{transform:`rotateX(0deg) rotateY(0deg) rotateX(${rx+360*s}deg) rotateY(${ry+360*s}deg)`}} dangerouslySetInnerHTML=${{__html:CUBE}}></div></button>
       <div key=${U.bump[i]} className=${'num'+(U.bump[i]?' bump':'')}>${p.last||''}</div>
     </div>
-    ${where}
+    ${where||html`<div className="sq">${p.t[0]?html`Square <b>${p.t[0]}</b>`:html`<b>Start</b>`}</div>`}
     <div className="hint">${mine?U.hint[i]:S.phase==='play'?'Waiting…':U.hint[i]}</div>
   </div>`;
 }
@@ -341,12 +345,17 @@ const Icon={sfx:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0
 const IB=({ic,label,off,on})=>html`<button className=${'ib'+(off?' off':'')} aria-label=${label} onClick=${on}><svg viewBox="0 0 24 24" dangerouslySetInnerHTML=${{__html:Icon[ic]}}></svg></button>`;
 async function fullscreen(){audio();sfx.click();const d=document,el=d.documentElement;
   try{if(d.fullscreenElement||d.webkitFullscreenElement){await(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
-    else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)throw 0;await f.call(el)}}
-  catch(e){toast('Fullscreen is blocked here. In Safari tap Share, then "Add to Home Screen".')}}
+    else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)throw 0;await f.call(el);await sleep(500);if(!(d.fullscreenElement||d.webkitFullscreenElement))throw 0}}
+  catch(e){U.fsHelp=true;up()}}
+const standalone=()=>{try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+function FsHelp(){return html`<div className="modal" onClick=${()=>{U.fsHelp=false;up()}}><div className="card" onClick=${e=>e.stopPropagation()}>
+  <h2>Play fullscreen</h2><p>Safari on iPad doesn't let web pages go fullscreen with a button, so install the game as an app instead. It then opens fullscreen every time.</p>
+  <ol className="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button <svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> at the top.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Snakes</b> from your Home Screen.</li></ol>
+  <button className="big" onClick=${()=>{U.fsHelp=false;up()}}>Got it</button></div></div>`}
 function Ctrl(){return html`<div className="ctrl">
   <${IB} ic="sfx" label="Sound effects" off=${!prefs.sfx} on=${()=>{prefs.sfx=!prefs.sfx;savePrefs();audio();sfx.click();up()}}/>
   <${IB} ic="mus" label="Music" off=${!prefs.mus} on=${()=>{prefs.mus=!prefs.mus;savePrefs();audio();setMusic();up()}}/>
-  <${IB} ic="fs" label="Fullscreen" on=${fullscreen}/>
+  ${standalone()?null:html`<${IB} ic="fs" label="Fullscreen" on=${fullscreen}/>`}
   <${IB} ic="nw" label="New game" on=${()=>{audio();sfx.click();openSetup()}}/></div>`}
 function Seg({opts,val,set}){return html`<div className="seg">${opts.map(([v,l])=>html`<button key=${v} className=${val===v?'on':''} onClick=${()=>{audio();sfx.click();set(v);up()}}>${l}</button>`)}</div>`}
 function Setup(){return html`<div className="modal"><div className="card">
@@ -375,6 +384,7 @@ function App(){
     <${Ctrl}/>
     ${S.phase==='setup'?html`<${Setup}/>`:null}
     ${U.showWin?html`<${Win}/>`:null}
+    ${U.fsHelp?html`<${FsHelp}/>`:null}
     ${U.toast?html`<div className="toast">${U.toast}</div>`:null}
   </div>`;
 }
